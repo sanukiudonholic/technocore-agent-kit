@@ -1,0 +1,9 @@
+# never commit key material or signing artifacts
+*.pem
+payload*.txt
+signature*.txt
+did.txt
+*.log
+
+__pycache__/
+*.pyc
