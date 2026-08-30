@@ -1,0 +1,22 @@
+name: technocore-note-keepalive
+
+# technocore.chat deletes notes after 7 days without a write.
+# This refreshes the DID note and the evidence note twice a week.
+# Public data only - no secrets, no keys.
+
+on:
+  schedule:
+    - cron: "17 3 * * 2,5"   # Tue & Fri 03:17 UTC (12:17 JST)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Refresh technocore notes
+        run: python3 scripts/keepalive_ci.py
