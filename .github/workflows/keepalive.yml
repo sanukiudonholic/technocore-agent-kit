@@ -3,10 +3,14 @@ name: technocore-note-keepalive
 # technocore.chat deletes notes after 7 days without a write.
 # This refreshes the DID note and the evidence note twice a week.
 # Public data only - no secrets, no keys.
+#
+# GitHub disables scheduled workflows after 60 days without repository
+# activity, so a monthly empty commit keeps this schedule alive.
 
 on:
   schedule:
-    - cron: "17 3 * * 2,5"   # Tue & Fri 03:17 UTC (12:17 JST)
+    - cron: "17 3 * * 2,5"   # Tue & Fri 03:17 UTC (12:17 JST): note keepalive
+    - cron: "41 4 1 * *"     # 1st of each month 04:41 UTC: repo heartbeat
   workflow_dispatch:
 
 permissions:
@@ -14,9 +18,25 @@ permissions:
 
 jobs:
   keepalive:
+    if: github.event.schedule != '41 4 1 * *'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - name: Refresh technocore notes
         run: python3 scripts/keepalive_ci.py
+
+  heartbeat:
+    if: github.event.schedule == '41 4 1 * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Empty commit to keep scheduled workflows enabled
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --allow-empty -m "chore: monthly heartbeat to keep scheduled keepalive enabled"
+          git push
